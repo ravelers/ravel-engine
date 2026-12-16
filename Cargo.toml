@@ -1,0 +1,23 @@
+[package]
+name = "ravel-engine"
+version = "0.2.0"
+edition = "2024"
+description = "A story engine for choice-driven text adventures with stats, skills and dice, written in Ravel Script."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/ravelers/ravel-engine"
+readme = "README.md"
+keywords = ["interactive-fiction", "text-adventure", "game-engine", "storytelling"]
+categories = ["game-engines", "parser-implementations"]
+
+[lib]
+name = "ravel"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ravel"
+path = "src/bin/ravel.rs"
+
+[dependencies]
+rand = "0.9.2"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.145"
