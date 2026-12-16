@@ -457,6 +457,17 @@ fn a_jump_can_end_a_line_of_text() {
 }
 
 #[test]
+fn choice_tags_can_follow_the_condition() {
+    let s = story("title: T\n== start\n* (if wits >= 1) [once] Drink some cocoa\n* Leave -> END\n");
+    let c = &s.scenes["start"].choices[0];
+    assert!(c.once, "[once] after the condition still counts");
+    let mut game = Session::start(&s, hero(Pronouns::they(), &[]), 1);
+    assert_eq!(game.view(&s).choices[0].text, "Drink some cocoa");
+    pick(&mut game, &s, "Drink some cocoa");
+    assert!(game.view(&s).choices.iter().all(|c| c.text != "Drink some cocoa"), "and it's gone once taken");
+}
+
+#[test]
 fn skills_can_carry_a_line_of_description() {
     let src = |extra: &str| {
         format!(

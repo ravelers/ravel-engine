@@ -475,24 +475,27 @@ impl Parser {
         }
     }
 
+    /// Reads `[once, show]` at the start of `rest`, if it is there, and returns what follows.
+    fn choice_tags<'a>(&mut self, rest: &'a str, no: u32, once: &mut bool, show_locked: &mut bool) -> Option<&'a str> {
+        let Some(r) = rest.strip_prefix('[') else { return Some(rest) };
+        let Some((tags, after)) = r.split_once(']') else {
+            self.err(no, "A '[' after '*' needs a closing ']'");
+            return None;
+        };
+        for tag in tags.split(',').map(str::trim).filter(|t| !t.is_empty()) {
+            match tag {
+                "once" => *once = true,
+                "show" => *show_locked = true,
+                _ => self.err(no, format!("Unknown choice tag '{tag}' (use once or show)")),
+            }
+        }
+        Some(after.trim_start())
+    }
+
     fn choice(&mut self, line_text: &str, no: u32) -> Option<Choice> {
-        let mut rest = line_text[1..].trim_start();
         let mut once = false;
         let mut show_locked = false;
-        if let Some(r) = rest.strip_prefix('[') {
-            let Some((tags, after)) = r.split_once(']') else {
-                self.err(no, "A '[' after '*' needs a closing ']'");
-                return None;
-            };
-            for tag in tags.split(',').map(str::trim).filter(|t| !t.is_empty()) {
-                match tag {
-                    "once" => once = true,
-                    "show" => show_locked = true,
-                    _ => self.err(no, format!("Unknown choice tag '{tag}' (use once or show)")),
-                }
-            }
-            rest = after.trim_start();
-        }
+        let mut rest = self.choice_tags(line_text[1..].trim_start(), no, &mut once, &mut show_locked)?;
         let mut condition = None;
         if let Some(r) = rest.strip_prefix("(if ") {
             // Find the matching ')'.
@@ -518,7 +521,8 @@ impl Parser {
                 return None;
             };
             condition = Some(self.cond(&r[..end], no));
-            rest = r[end + 1..].trim_start();
+            // Tags may also come after the condition: `* (if has key) [once] Open it`.
+            rest = self.choice_tags(r[end + 1..].trim_start(), no, &mut once, &mut show_locked)?;
         }
         let (text, shorthand) = self.split_shorthand(rest, no);
         if text.is_empty() {

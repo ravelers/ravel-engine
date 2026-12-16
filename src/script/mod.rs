@@ -74,7 +74,7 @@ pub fn compile(source: &str) -> Compiled {
     Compiled { story: ok.then(|| story.clone()), draft: Some(story), diagnostics }
 }
 
-/// Lowercase, hyphen-separated identifier built from free text.
+/// Lowercase, hyphen-separated identifier built from free text, at most 48 characters.
 pub fn slugify(s: &str) -> String {
     let mut out = String::new();
     for c in s.chars() {
@@ -84,11 +84,25 @@ pub fn slugify(s: &str) -> String {
             out.push('-');
         }
     }
+    out.truncate(48);
     while out.ends_with('-') {
         out.pop();
     }
-    out.truncate(48);
     out
+}
+
+#[cfg(test)]
+mod slug_tests {
+    use super::slugify;
+
+    #[test]
+    fn slugs_are_clean_and_short() {
+        assert_eq!(slugify("The Night the Bells Were Stolen!"), "the-night-the-bells-were-stolen");
+        assert_eq!(slugify("  ¿Qué?  "), "qu");
+        assert_eq!(slugify("夜の駅"), "");
+        let long = slugify(&format!("{} tail", "a".repeat(47)));
+        assert_eq!(long, "a".repeat(47), "no hyphen left at the cut");
+    }
 }
 
 /// Words of prose in a script, ignoring settings, logic and comment lines.
