@@ -363,7 +363,11 @@ impl Parser {
     }
 
     fn test_node(&mut self, rest: &str, no: u32, indent: usize) -> Option<Node> {
-        // test agility [+ Stealth | with "Sleight of Hand"]
+        // test agility [+ Stealth | with "Sleight of Hand"] [- 2 | + 2]
+        let (rest, modifier) = split_modifier(rest);
+        if modifier.abs() > MAX_MODIFIER {
+            self.err(no, format!("A roll can be made at most {MAX_MODIFIER} harder or easier"));
+        }
         let (stat_word, prof) = match rest.split_once(['+', ' ']) {
             Some((s, p)) => {
                 let p = p.trim();
@@ -449,6 +453,7 @@ impl Parser {
             line: no,
             stat,
             proficiency: prof,
+            modifier: modifier.clamp(-MAX_MODIFIER, MAX_MODIFIER),
             crit: crit.unwrap_or_else(|| success.clone()),
             partial: partial.unwrap_or_else(|| success.clone()),
             success,
@@ -706,6 +711,28 @@ impl Parser {
             }
         }
     }
+}
+
+/// The largest difficulty a `~ test` line can add or take away.
+const MAX_MODIFIER: i32 = 10;
+
+/// Splits a trailing `- 2` or `+ 2` off a test line, giving the rest and the modifier
+/// (0 when there is none). A skill name ending in a number keeps it: `+ Level 2`.
+fn split_modifier(rest: &str) -> (&str, i32) {
+    let t = rest.trim_end();
+    let digits = t.len() - t.trim_end_matches(|c: char| c.is_ascii_digit()).len();
+    if digits == 0 {
+        return (rest, 0);
+    }
+    let (head, num) = t.split_at(t.len() - digits);
+    let head = head.trim_end();
+    let sign = match head.chars().last() {
+        Some('-') => -1,
+        Some('+') => 1,
+        _ => return (rest, 0),
+    };
+    let n: i32 = num.parse().unwrap_or(i32::MAX / 2);
+    (head[..head.len() - 1].trim_end(), sign * n)
 }
 
 /// Matches `value` to one of `options`, ignoring case.

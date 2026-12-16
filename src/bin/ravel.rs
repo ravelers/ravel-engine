@@ -72,11 +72,12 @@ fn print_page(session: &Session, story: &Story) {
         match b {
             Block::Paragraph { text } => println!("{text}\n"),
             Block::Roll { roll } => println!(
-                "  [{} roll: d20 {} {:+} stat {:+} skill = {} → {:?}]\n",
+                "  [{} roll: d20 {} {:+} stat {:+} skill {:+} difficulty = {} → {:?}]\n",
                 roll.stat.label(),
                 roll.die,
                 roll.stat_bonus,
                 roll.proficiency_bonus,
+                roll.modifier,
                 roll.total,
                 roll.outcome
             ),

@@ -23,6 +23,9 @@ pub struct Roll {
     pub die: i32,
     pub stat_bonus: i32,
     pub proficiency_bonus: i32,
+    /// The writer's difficulty: negative makes the roll harder, positive easier.
+    #[serde(default)]
+    pub modifier: i32,
     pub total: i32,
     pub outcome: Outcome,
 }
@@ -56,12 +59,12 @@ pub fn outcome(die: i32, total: i32) -> Outcome {
     }
 }
 
-pub fn roll(seed: u64, counter: u64, stat: Stat, value: i32, proficiency: Option<String>, proficient: bool) -> Roll {
+pub fn roll(seed: u64, counter: u64, stat: Stat, value: i32, proficiency: Option<String>, proficient: bool, modifier: i32) -> Roll {
     let die = d20(seed, counter);
     let stat_bonus = stat_bonus(value);
     let proficiency_bonus = if proficient { PROFICIENCY_BONUS } else { 0 };
-    let total = die + stat_bonus + proficiency_bonus;
-    Roll { stat, proficiency, die, stat_bonus, proficiency_bonus, total, outcome: outcome(die, total) }
+    let total = die + stat_bonus + proficiency_bonus + modifier;
+    Roll { stat, proficiency, die, stat_bonus, proficiency_bonus, modifier, total, outcome: outcome(die, total) }
 }
 
 #[cfg(test)]

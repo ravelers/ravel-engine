@@ -415,9 +415,9 @@ impl Session {
                     }
                 }
                 Node::Effect { effect, .. } => self.apply(effect),
-                Node::Test { stat, proficiency, crit, success, partial, fail, .. } => {
+                Node::Test { stat, proficiency, modifier, crit, success, partial, fail, .. } => {
                     let proficient = proficiency.as_deref().is_some_and(|p| self.knows(p));
-                    let roll = dice::roll(self.seed, self.rolls, *stat, self.stat(*stat), proficiency.clone(), proficient);
+                    let roll = dice::roll(self.seed, self.rolls, *stat, self.stat(*stat), proficiency.clone(), proficient, *modifier);
                     self.rolls += 1;
                     let body = match roll.outcome {
                         Outcome::Crit => crit,

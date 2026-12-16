@@ -229,6 +229,7 @@ Combine them with `and`, `or`, `not` and brackets: `has lantern and not (visited
 
 - The total is the d20 roll, plus (stat − 10) ÷ 2 rounded down, plus 2 if the player has the named proficiency (`+ Climbing`).
 - 1-7 is **fail**, 8-11 **partial**, 12-17 **success**, 18 and up **crit**. A natural 20 is always a crit and a natural 1 always fails.
+- A number at the end makes a roll harder or easier: `~ test agility + Climbing - 2` takes 2 off the total, and `~ test wits + 3` adds 3. Up to 10 either way. Players see it in the roll.
 - `success:` and `fail:` are required. A missing `crit:` uses the success branch, and a missing `partial:` uses it too.
 - `crit, success:` gives two outcomes the same lines.
 - Text and a `->` can share the outcome line, as in `fail: You slide back down. -> beach`.

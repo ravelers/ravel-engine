@@ -168,6 +168,51 @@ proficiencies: Stealth
 }
 
 #[test]
+fn test_modifier_changes_the_total() {
+    let src = r#"
+title: Hard
+proficiencies: Sleight of Hand, Level 2
+== start
+* Harder
+  ~ test agility + Sleight of Hand - 3
+    success: Yes. -> start
+    fail: No. -> start
+* Easier
+  ~ test wits +2
+    success: Yes. -> start
+    fail: No. -> start
+* Skill ending in a number
+  ~ test wits + Level 2
+    success: Yes. -> start
+    fail: No. -> start
+"#;
+    let st = story(src);
+    let first_roll = |choice: usize| {
+        let mut s = Session::start(&st, hero(Pronouns::they(), &["Sleight of Hand"]), 9);
+        s.choose(&st, 0, choice).unwrap();
+        s.page.iter().find_map(|b| match b {
+            Block::Roll { roll } => Some(roll.clone()),
+            _ => None,
+        }).expect("a roll block")
+    };
+    let hard = first_roll(0);
+    assert_eq!(hard.proficiency.as_deref(), Some("Sleight of Hand"));
+    assert_eq!(hard.modifier, -3);
+    assert_eq!(hard.total, hard.die + hard.stat_bonus + hard.proficiency_bonus - 3);
+    let easy = first_roll(1);
+    assert_eq!((easy.proficiency.as_deref(), easy.modifier), (None, 2));
+    let level = first_roll(2);
+    assert_eq!((level.proficiency.as_deref(), level.modifier), (Some("Level 2"), 0));
+}
+
+#[test]
+fn test_modifier_has_a_limit() {
+    let src = "title: T\n== start\n* Go\n  ~ test might - 11\n    success: -> END\n    fail: -> END\n";
+    let c = compile(src);
+    assert!(c.errors().any(|d| d.message.contains("at most 10")), "{:?}", c.diagnostics);
+}
+
+#[test]
 fn temporary_stat_changes_expire() {
     let src = r#"
 title: Mods

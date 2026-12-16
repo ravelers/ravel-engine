@@ -204,6 +204,8 @@ pub enum Node {
         line: u32,
         stat: Stat,
         proficiency: Option<String>,
+        /// Added to the total: `- 2` makes the roll harder, `+ 2` easier.
+        modifier: i32,
         crit: Vec<Node>,
         success: Vec<Node>,
         partial: Vec<Node>,
