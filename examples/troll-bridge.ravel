@@ -75,7 +75,7 @@ On the desk behind him, half under a blotter, lies a drawing of the bridge with 
     fail:
       He goes very still and polite. "Five, I said." Something in his face has closed like a ledger.
       ~ set reeve_suspicious
-* [once, show] (if knows Stealth) Lift a page from his ledger while he fetches the silver
+* [once, show] (if knows Stealth and not took_advance) Lift a page from his ledger while he fetches the silver
   He turns to the strongbox. The ledger lies open on the desk.
   ~ test agility + Stealth
     crit, success:
@@ -139,7 +139,7 @@ Her name is Mags. She's the forewoman, which means she has the slate. The goblin
 
 "Old Grist lets us camp under the north arch," she says. "We keep the toll. We sweep. We fish out the drowned. We send a share down to him in a bucket. He says it's the first time in two hundred years anyone's swept."
 
-{if goblins_wary: She hasn't forgotten the way you arrived. Neither have the goblins with the gaffs.}
+{if goblins_wary: She has her eye on you now. So do the goblins with the gaffs.}
 
 * [once] (if has bread) Share your bread with the goblin children by the gate
   ~ take bread
@@ -185,7 +185,7 @@ You draw Grandmother's sword. The goblins look at you, at the sword, at each oth
       ~ set goblins_scattered
       -> troll_wakes
     partial:
-      Mags hooks your sword with a gaff and plucks it out of your hand like a weed. "No," she says, and drops it in the river.
+      The goblin from the barrel hooks your sword with a gaff and plucks it out of your hand like a weed. "No," she says, and drops it in the river.
       ~ take sword
       ~ set goblins_wary
       -> goblins
@@ -194,7 +194,7 @@ You draw Grandmother's sword. The goblins look at you, at the sword, at each oth
       -> downstream
 * Put the sword away and apologise
   ~ set goblins_wary
-  Mags lowers her broom last. "Apology noted," she says, and writes it on the slate.
+  The goblin from the barrel lowers her broom last. "Apology noted," she says, and writes it on the slate.
   -> goblins
 
 == downstream
@@ -205,9 +205,9 @@ The Hobb carries you a mile and a half, past two farms and one very surprised he
 == troll_wakes
 The bridge moves.
 
-It's not much. A shrug. A slow unfolding of something the size of a haycart from under the middle arch. Old Grist stands up in the river with the water to his knees, and he is grey and green and cracked like the stones, and his eyes are the colour of a wet slate.
+It's not much. A shrug. A slow unfolding of something the size of a haycart from under the middle arch. The troll stands up in the river with the water to his knees, and he is grey and green and cracked like the stones, and his eyes are the colour of a wet slate.
 
-"Those," he says, very slowly, "were my tenants."
+"Those," he says, very slowly, "were my tenants." {if not visited goblins: "Grist," he adds. "Since you didn't ask."}
 
 * Stand and fight -> troll_fight
 * Say you were wrong, and mean it
@@ -218,9 +218,15 @@ It's not much. A shrug. A slow unfolding of something the size of a haycart from
 == under_bridge
 {if has lantern: Your lantern finds the underside of the arch: stones fitted without mortar, black with age, beaded with river damp. | It's dark under the arch, and the river is loud.} {if escorted: Mags clicks her tongue twice, and a shape against the far pier shifts.}
 
-{if heard_of_grist: Mags was right: he's older than the church, and he looks it.} Old Grist lies along the pier with one great hand pressed flat to the stones, the way you would hold a door shut in the wind. When he breathes, the bridge breathes with him.
+The troll lies along the pier with one great hand pressed flat to the stones, the way you would hold a door shut in the wind. When he breathes, the bridge breathes with him. {if heard_of_grist: Mags was right: he's older than the church, and he looks it.}
 
-"Another one," he says. "{if humbled: Back again. Good. | They used to bring torches.}"
+~ if came_back
+  "Back again," he says. "Good."
+  ~ unset came_back
+~ elif visits(under_bridge) == 1 and humbled
+  "Sit," he says. "Go on."
+~ elif visits(under_bridge) == 1
+  "Another one," he says. "They used to bring torches." {if not visited goblins: "Grist," he adds, by way of introduction.}
 
 * [once] Ask what he's doing with his hand on the stones
   "Holding it." He doesn't move. "Stone forgets it's a bridge, if nobody reminds it. Forgets and goes back to being a hill, or a riverbed, or nothing much. I remind it."
@@ -241,7 +247,7 @@ It's not much. A shrug. A slow unfolding of something the size of a haycart from
 * [show] (if has sword) Challenge him for the bridge -> troll_fight
 
 == troll_fight
-Grist sighs, and the river rises an inch. He stands up under the arch, stooping, and the stones above him groan.
+Grist sighs, and the river rises an inch. {if visited under_bridge: He stands up under the arch, stooping, | He squares himself in the river,} and the stones above him groan.
 
 "If you must," he says.
 
@@ -271,9 +277,12 @@ He doesn't hit you. He picks you up, carefully, the way you'd lift a sparrow out
 
 "Go home," he says. "Come back when you've something to say."
 
+The troll is still under the bridge. The notice is still on the well.
+
 * Go home -> END "🪶 Set Down Gently"
 * Go back under, and talk this time
   ~ set humbled
+  ~ set came_back
   -> under_bridge
 
 == grist_wish
@@ -310,10 +319,11 @@ Grist takes his hand off the pier. Nothing falls.
 
 ~ if bound_lightly
   You wrote it well. The binding sits on you like a scarf, not a chain: you can walk to the market, the next village, a day's ride, as long as you come home to the Ford at night. Grist leaves at dawn, wading down the middle of the river with the goblin children riding on his shoulders as far as the weir. At the weir he puts them down, and turns once, and lifts a hand. Then he goes to look at the sea.
-  ~ if took_advance
-    You give the Reeve back his silver. You enjoy that more than you should.
 ~ else
   You wrote it well enough. The bridge holds, and so does the binding, tightly: you can feel the far bank like a hand on your shoulder, and the near bank like another. You will not be going far from the Ford again. Grist stays a month to teach you how to sleep with one hand on the stone. Then he goes to see the sea, and sends a gull back, once, with a shell.
+
+~ if took_advance
+  You give the Reeve back his silver. You enjoy that more than you should.
 
 * (if bound_lightly) Keep the bridge -> END "🪨 Stone and Water"
 * (if not bound_lightly) Keep the bridge -> END "🗝️ Keeper of the Ford"
@@ -326,12 +336,12 @@ Grist takes his hand off the pier. Nothing falls.
 ~ if has ledger
   You unfold the page you took from the Reeve's desk. Grist can't read, so you read it to him: *Tollhouse, north bank. Gate. Two men. Expected: four crowns a week.* He laughs, which shakes dust out of the arch.
 ~ elif saw_plans or reeve_slip or knows_reeve_raid
-  You tell him what you saw and heard in the village. He nods slowly, as if confirming the weather.
+  You tell him what you've seen and heard. He nods slowly, as if confirming the weather.
 
 "The moot's tonight," he says. "Pell will tell the village the bridge is safe without me. Somebody should tell them otherwise."
 
 * Go and speak at the moot -> moot
-* (if goblin_trust >= 1 or escorted) Ask Mags and the goblins to come with you
+* (if (goblin_trust >= 1 or escorted) and not goblins_scattered) Ask Mags and the goblins to come with you
   ~ set goblins_stand
   Mags is already standing at the top of the bank with her slate under her arm. "I've been waiting six weeks for someone to ask," she says.
   -> moot
@@ -345,7 +355,7 @@ The goblins go first. Mags doesn't argue. She just looks at you over the slate, 
 
 Grist goes the next morning without a word, wading downstream. The bridge goes quiet under your feet.
 
-The Reeve pays you the rest. He builds his tollhouse on the north bank by harvest, and charges four crowns a week. {if saw_cracks: You walk the long way round the bridge, after that. You know about the cracks.}
+{if reeve_slip: He has already paid you in full, and reminds you twice. | The Reeve pays you the rest.} He builds his tollhouse on the north bank by harvest, and charges four crowns a week. {if saw_cracks: You walk the long way round the bridge, after that. You know about the cracks.}
 
 * Take the silver -> END "💰 The Reeve's Errand"
 
