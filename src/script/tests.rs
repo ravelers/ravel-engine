@@ -437,6 +437,44 @@ fn writers_set_how_many_skills_to_pick() {
 }
 
 #[test]
+fn a_jump_can_end_a_line_of_text() {
+    let s = story(
+        "title: J\n== start\n* Whistle\n  Eight reindeer come. -> sky\n* Shrug\n  You stay put. Arrows like a -> b stay prose.\n* Give up\n  It's over. -> END \"Home\"\n== sky\nUp you go. -> END\n",
+    );
+    let mut game = Session::start(&s, hero(Pronouns::they(), &[]), 1);
+    pick(&mut game, &s, "Whistle");
+    assert_eq!(paragraphs(&game), vec!["Eight reindeer come.", "Up you go."], "the jump is taken, not printed");
+    assert!(game.ending.is_some(), "the next scene's jump at the end of text ends the story");
+
+    let mut stay = Session::start(&s, hero(Pronouns::they(), &[]), 1);
+    pick(&mut stay, &s, "Shrug");
+    assert_eq!(paragraphs(&stay), vec!["You stay put. Arrows like a -> b stay prose."], "an arrow followed by more words is prose");
+    assert_eq!(stay.current_scene(), Some("start"));
+
+    let mut quit = Session::start(&s, hero(Pronouns::they(), &[]), 1);
+    pick(&mut quit, &s, "Give up");
+    assert_eq!(quit.ending.as_ref().and_then(|e| e.title.as_deref()), Some("Home"));
+}
+
+#[test]
+fn skills_can_carry_a_line_of_description() {
+    let src = |extra: &str| {
+        format!(
+            "title: P\n{extra}\nskills: Lore, Xenolinguistics\n== start\n~ test wits + Lore\n  success: -> END \"A\"\n  fail: -> END \"B\"\n"
+        )
+    };
+    let s = story(&src("skill xenolinguistics: Talking to anything that isn't from Earth.\nskill picks: 1"));
+    assert_eq!(s.skill_picks(), 1, "'skill picks:' is still the picks setting");
+    assert_eq!(s.meta.skill_notes.get("Xenolinguistics").map(String::as_str), Some("Talking to anything that isn't from Earth."));
+    assert_eq!(s.look().skills.len(), 1, "the description travels with the story's look");
+    assert!(story(&src("")).meta.skill_notes.is_empty(), "descriptions are optional");
+    assert!(errors(&src("skill Juggling: Three balls at once.")).iter().any(|e| e.contains("isn't in this story's skills list")));
+    assert!(errors(&src("skill Lore: Old books.\nskill lore: Older books.")).iter().any(|e| e.contains("described twice")));
+    assert!(errors(&src("skill Lore:")).iter().any(|e| e.contains("Write skill descriptions as")));
+    assert!(errors(&src(&format!("skill Lore: {}", "x".repeat(91)))).iter().any(|e| e.contains("90 characters")));
+}
+
+#[test]
 fn writers_choose_a_font() {
     let src = |font: &str| format!("title: F\n{font}\n== start\nHi. -> END \"A\"\n");
     assert_eq!(story(&src("")).meta.font, None, "book by default");

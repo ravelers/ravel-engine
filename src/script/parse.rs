@@ -55,6 +55,25 @@ pub fn valid_id(s: &str) -> bool {
     !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
+/// A jump at the end of a line of text, `You run home. -> house`, split into the words and the
+/// jump. Only a clean scene name or `END "Title"` after the arrow counts, so prose keeps its arrows.
+fn trailing_flow(text: &str) -> Option<(String, &str)> {
+    if let Some(words) = text.strip_suffix(" <-") {
+        return Some((words.trim_end().to_string(), "<-"));
+    }
+    let at = [" -> ", " => "].iter().filter_map(|a| text.rfind(a)).max()?;
+    let flow = text[at..].trim();
+    let mut words = flow[2..].trim().splitn(2, char::is_whitespace);
+    let target = words.next().unwrap_or_default();
+    let tail = words.next().unwrap_or_default().trim();
+    let clean = if target == "END" {
+        tail.is_empty() || (tail.len() >= 2 && tail.starts_with('"') && tail.ends_with('"'))
+    } else {
+        valid_id(target) && tail.is_empty()
+    };
+    clean.then(|| (text[..at].trim_end().to_string(), flow))
+}
+
 struct Parser {
     lines: Vec<Line>,
     pos: usize,
@@ -140,11 +159,18 @@ impl Parser {
                     nodes.push(Node::Flow { flow: f, line: no });
                 }
             } else {
+                let (text, flow) = match trailing_flow(&text) {
+                    Some((words, flow)) => (words, self.flow(flow, no).flatten()),
+                    None => (text, None),
+                };
                 match parse_inline(&text) {
                     Ok(parts) => nodes.push(Node::Text { parts, line: no }),
                     Err(e) => self.err(no, e),
                 }
-                last_was_text = true;
+                match flow {
+                    Some(f) => nodes.push(Node::Flow { flow: f, line: no }),
+                    None => last_was_text = true,
+                }
             }
         }
         while matches!(nodes.last(), Some(Node::Break)) {
@@ -558,6 +584,8 @@ impl Parser {
     }
 
     fn header(&mut self, meta: &mut Meta, start: &mut Option<(String, u32)>, profs: &mut Vec<String>, items: &mut BTreeMap<String, Item>) {
+        // Skill descriptions wait for the whole header: the skills list may come after them.
+        let mut notes: Vec<(String, String, u32)> = Vec::new();
         loop {
             self.skip_blank();
             let Some(l) = self.peek() else { break };
@@ -591,6 +619,20 @@ impl Parser {
                 }
                 let (icon, name) = crate::story::split_icon(name);
                 items.insert(id.into(), Item { id: id.into(), name: name.into(), description: desc.join(" "), icon });
+                continue;
+            }
+            // `skill Stealth: Moving without being seen.` (but `skill picks:` is the picks setting).
+            if let Some((name, note)) = text.strip_prefix("skill ").and_then(|r| r.split_once(':'))
+                && !name.trim().eq_ignore_ascii_case("picks")
+            {
+                let (name, note) = (name.trim(), note.trim());
+                if name.is_empty() || note.is_empty() {
+                    self.err(no, "Write skill descriptions as 'skill Stealth: Moving without being seen.'");
+                } else if note.chars().count() > crate::story::MAX_SKILL_NOTE {
+                    self.err(no, format!("Keep a skill's description to {} characters", crate::story::MAX_SKILL_NOTE));
+                } else {
+                    notes.push((name.to_string(), note.to_string(), no));
+                }
                 continue;
             }
             let Some((key, value)) = text.split_once(':') else {
@@ -647,6 +689,16 @@ impl Parser {
                     no,
                     format!("Unknown setting '{other}' (use title, id, author, blurb, tags, start, skills, picks, font, color, page, cover, note, stats, builds or outcomes)"),
                 ),
+            }
+        }
+        for (name, note, no) in notes {
+            // Keyed by the name as the skills list spells it.
+            let Some(listed) = profs.iter().find(|p| p.eq_ignore_ascii_case(&name)) else {
+                self.err(no, format!("'{name}' has a description but isn't in this story's skills list"));
+                continue;
+            };
+            if meta.skill_notes.insert(listed.clone(), note).is_some() {
+                self.err(no, format!("'{listed}' is described twice"));
             }
         }
     }

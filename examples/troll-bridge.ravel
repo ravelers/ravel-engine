@@ -5,6 +5,10 @@ tags: fantasy, comedy, short
 color: mustard
 cover: 🌉
 skills: Arcane, Swordsmanship, Stealth, Haggling
+skill Arcane: Old runes, small spells and the stories behind them.
+skill Swordsmanship: Grandmother taught you, in the yard, with wooden sticks.
+skill Stealth: Moving quietly and taking what isn't nailed down.
+skill Haggling: Getting a fair price, and then a little more.
 picks: 1
 
 item sword: 🗡️ Grandmother's Sword

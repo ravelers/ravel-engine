@@ -42,6 +42,7 @@ Settings go at the top, before the first scene, one per line.
 | `blurb:` | One or two sentences shown on the story's card. |
 | `tags:` | Comma-separated, like `mystery, short, cozy`. |
 | `proficiencies:` | Skills the player may pick, like `Stealth, Lockpicking, Medicine`. `skills:` works too. |
+| `skill <name>:` | A line about one skill, shown under it on the character sheet, like `skill Xenolinguistics: Talking to anything that isn't from Earth.` Up to 90 characters, one line per skill, for as many skills as you like. |
 | `picks:` | How many of those skills a character picks, from 0 to 6. Two if you leave it out. When it covers the whole list, every character knows every skill. |
 | `font:` | The typeface the story is read in. `book` if you leave it out. See below. |
 | `color:` | The box colour: `vermilion`, `mustard`, `teal`, `cobalt`, `plum` or `rose`. One is picked for you if you leave it out. `colour:` works too. |
@@ -118,7 +119,7 @@ Choices come after a scene's text. Each starts with `*` at the very start of the
 * Walk away -> END
 ```
 
-`-> hallway` at the end of a choice line is a shortcut for putting it on its own line underneath. `=> map` and `<-` work the same way.
+`-> hallway` at the end of a choice line, or at the end of any line of text, is a shortcut for putting it on its own line underneath. `=> map` and `<-` work the same way.
 
 If a choice doesn't move anywhere, the player sees the text it printed and the same scene's choices again. That's handy for asking questions or looking around.
 

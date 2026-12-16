@@ -48,6 +48,9 @@ pub struct Meta {
     /// The writer's names for stats, ready-made builds and roll outcomes, by their usual key.
     #[serde(default, skip_serializing_if = "Names::is_empty")]
     pub names: Names,
+    /// One-line descriptions of skills, keyed by the name in the skills list: `skill Stealth: Moving unseen.`
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub skill_notes: BTreeMap<String, String>,
 }
 
 /// The writer's own words for the parts of the game every story shares.
@@ -78,6 +81,8 @@ pub const PAGES: [&str; 4] = ["paper", "white", "parchment", "night"];
 pub const OUTCOMES: [&str; 4] = ["crit", "success", "partial", "fail"];
 /// The longest name a writer can give a stat, build or outcome.
 pub const MAX_LABEL: usize = 18;
+/// The longest description a skill can have: one line on the character sheet.
+pub const MAX_SKILL_NOTE: usize = 90;
 
 /// How a story looks, for the pages that show it.
 #[derive(Clone, Debug, Serialize)]
@@ -92,12 +97,22 @@ pub struct Look {
     pub cover: Option<String>,
     #[serde(skip_serializing_if = "Names::is_empty")]
     pub names: Names,
+    /// One-line descriptions of skills, shown beside them on the character sheet.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub skills: BTreeMap<String, String>,
 }
 
 impl Story {
     pub fn look(&self) -> Look {
         let m = &self.meta;
-        Look { font: m.font.clone(), color: m.color.clone(), page: m.page.clone(), cover: m.cover.clone(), names: m.names.clone() }
+        Look {
+            font: m.font.clone(),
+            color: m.color.clone(),
+            page: m.page.clone(),
+            cover: m.cover.clone(),
+            names: m.names.clone(),
+            skills: m.skill_notes.clone(),
+        }
     }
 
     /// What players call a stat in this story.
