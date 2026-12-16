@@ -257,7 +257,7 @@ Curly braces insert something into a line:
 | `{is}` `{was}` `{has}` `{does}` | A verb that agrees with the pronouns: `{They} {is} late` reads "She is late" or "They are late". `{are}`, `{were}`, `{have}`, `{do}` work the same. |
 | `{trust}`, `{wits}`, `{count(gold)}` | A value, stat or item count. |
 | `{if has lantern: The path glows.}` | Text only when the condition holds. |
-| `{if trust > 2: warmly | coldly}` | One text or the other. |
+| `{if trust > 2: warmly \| coldly}` | One text or the other. |
 
 Inserts can sit against other letters: `{They} {have}n't slept` reads "She hasn't slept". An `{if ...}` can hold another `{if ...}`: `{if has lantern: The path glows. | {if wits >= 13: You feel your way. | You stumble.}}`.
 
